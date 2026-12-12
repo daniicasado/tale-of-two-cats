@@ -1,0 +1,123 @@
+Summary by cat, toy and time slot
+                       n  active_mean  active_sd  reaction_median  interactions_mean
+cat    toy    slot                                                                  
+senior ball   evening  5         21.0        1.8             62.5                1.6
+              morning  5         32.8        7.2            105.2                2.8
+       kicker evening  5         48.1       19.6             30.2                3.2
+              morning  5         75.8       28.0             32.2                7.0
+       wand   evening  5         37.3       11.7             88.0                2.4
+              morning  5         49.3       20.2            100.0                4.0
+young  ball   evening  5        101.0       36.4             27.4               13.2
+              morning  5         79.2       31.7             50.2               12.0
+       kicker evening  5        128.5       77.0             33.8               16.8
+              morning  5        134.6       56.3            122.1               20.0
+       wand   evening  5        158.8       45.3             34.0               25.0
+              morning  5        138.1       25.6             32.0               22.2
+
+Best combination per cat (mean active play)
+   cat    toy    slot  n  active_mean  active_sd  reaction_median  interactions_mean
+ young   wand evening  5        158.8       45.3             34.0               25.0
+senior kicker morning  5         75.8       28.0             32.2                7.0
+
+Two-way ANOVA, young cat (log active play)
+                sum_sq    df       F  PR(>F)
+C(toy)          1.5053   2.0  5.8969  0.0083
+C(slot)         0.0626   1.0  0.4906  0.4904
+C(toy):C(slot)  0.1532   2.0  0.6003  0.5567
+Residual        3.0632  24.0     NaN     NaN
+
+Tukey pairwise test between toys, young cat
+Multiple Comparison of Means - Tukey HSD, FWER=0.05
+===================================================
+group1 group2 meandiff p-adj   lower  upper  reject
+---------------------------------------------------
+  ball kicker   0.3599 0.0715 -0.0265 0.7464  False
+  ball   wand   0.5386  0.005  0.1522  0.925   True
+kicker   wand   0.1787 0.4946 -0.2077 0.5651  False
+---------------------------------------------------
+
+Two-way ANOVA, senior cat (log active play)
+                sum_sq    df        F  PR(>F)
+C(toy)          2.9287   2.0  13.7875  0.0001
+C(slot)         1.0529   1.0   9.9130  0.0043
+C(toy):C(slot)  0.0645   2.0   0.3036  0.7409
+Residual        2.5490  24.0      NaN     NaN
+
+Tukey pairwise test between toys, senior cat
+Multiple Comparison of Means - Tukey HSD, FWER=0.05
+===================================================
+group1 group2 meandiff p-adj   lower  upper  reject
+---------------------------------------------------
+  ball kicker   0.7632 0.0002  0.3546 1.1718   True
+  ball   wand   0.4312  0.037  0.0226 0.8398   True
+kicker   wand   -0.332  0.128 -0.7406 0.0766  False
+---------------------------------------------------
+
+Spearman correlations
+               reaction_s  active_play_s  interactions
+reaction_s           1.00          -0.42         -0.35
+active_play_s       -0.42           1.00          0.93
+interactions        -0.35           0.93          1.00
+
+Mann-Whitney young vs senior (active play): U=853, p=2.67e-09
+Active play range per cat
+         min  median    max
+cat                        
+senior  19.2    35.0  119.8
+young   48.5   116.6  264.2
+Trend over time, young cat: Spearman rho=0.32, p=0.081
+Trend over time, senior cat: Spearman rho=-0.12, p=0.545
+
+Decision tree (max_depth=3) predicting active play
+|--- cat_young <= 0
+|   |--- toy_kicker <= 0
+|   |   |--- toy_ball <= 0
+|   |   |   |--- value: [43]
+|   |   |--- toy_ball >  0
+|   |   |   |--- value: [27]
+|   |--- toy_kicker >  0
+|   |   |--- slot_evening <= 0
+|   |   |   |--- value: [76]
+|   |   |--- slot_evening >  0
+|   |   |   |--- value: [48]
+|--- cat_young >  0
+|   |--- toy_ball <= 0
+|   |   |--- toy_kicker <= 0
+|   |   |   |--- value: [148]
+|   |   |--- toy_kicker >  0
+|   |   |   |--- value: [132]
+|   |--- toy_ball >  0
+|   |   |--- slot_evening <= 0
+|   |   |   |--- value: [79]
+|   |   |--- slot_evening >  0
+|   |   |   |--- value: [101]
+
+Feature importances:
+cat_young       0.78
+toy_ball        0.15
+toy_kicker      0.05
+slot_evening    0.03
+cat_senior      0.00
+toy_wand        0.00
+slot_morning    0.00
+
+Tree R^2: train=0.65, 5-fold CV=0.51, CV with cat only=0.46
+young: average 123.4 s, wand in the evening 158.8 s (+29%)
+senior: average 44.1 s, kicker in the morning 75.8 s (+72%)
+
+Share of quick starts (reaction <= 30 s) and mean active play
+                    size   mean
+cat    quick_start             
+senior False          21   37.3
+       True            9   59.8
+young  False          17  108.4
+       True           13  143.0
+
+Contacts per minute of play
+cat     toy   
+senior  ball      4.9
+        kicker    5.0
+        wand      4.2
+young   ball      8.6
+        kicker    8.4
+        wand      9.5
